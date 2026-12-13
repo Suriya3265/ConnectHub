@@ -1,0 +1,85 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #0b1120;
+  color: #f8fafc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100dvh;
+  margin: 0;
+  background: radial-gradient(ellipse at 80% 10%, #142b45 0, transparent 38%), #0b1120;
+}
+
+/* ConnectHub chat controls are global so the chat component stays within its style budget. */
+.app-shell .notification-enabled,.app-shell .notification-blocked { color: #74d9b3; font-size: .64rem; font-weight: 650; white-space: nowrap; }
+.app-shell .notification-blocked { color: #edc27a; }
+.app-shell .notification-cta { padding: .5rem .62rem; border: 1px solid #3c687c; border-radius: .6rem; background: #162a39; color: #a9e8f4; font: inherit; font-size: .66rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.app-shell .notification-cta:hover { border-color: #6fcde8; background: #1b3549; }
+.app-shell .welcome-notification { margin-top: 1rem; padding: .65rem .9rem; font-size: .74rem; }
+.app-shell .message-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.app-shell .forwarded-label { margin-bottom: .35rem; color: #91d9e8; font-size: .64rem; font-style: italic; }
+.app-shell .reply-quote { display: grid; gap: .18rem; margin-bottom: .55rem; padding: .35rem .55rem; border-left: 2px solid #80dcf2; border-radius: .15rem .45rem .45rem .15rem; background: #0002; }
+.app-shell .reply-quote strong { color: #a9dff0; font-size: .66rem; }
+.app-shell .reply-quote span { overflow: hidden; color: #aab8ca; font-size: .71rem; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell .message-attachments { display: grid; gap: .4rem; margin-top: .5rem; }
+.app-shell .attachment-link { display: flex; min-width: min(16rem, 100%); align-items: center; gap: .6rem; padding: .5rem .6rem; border: 1px solid #ffffff22; border-radius: .6rem; background: #06101e4d; color: #e5effa; text-align: left; cursor: pointer; }
+.app-shell .attachment-link:hover { border-color: #80dcf2aa; }
+.app-shell .attachment-icon { color: #7ed8ee; font-size: 1.1rem; }
+.app-shell .attachment-link > span:last-child { display: grid; min-width: 0; gap: .15rem; }
+.app-shell .attachment-link strong { overflow: hidden; max-width: 13rem; font-size: .72rem; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell .attachment-link small { color: #91a0b4; font-size: .62rem; }
+.app-shell .message-actions { display: flex; justify-content: flex-end; gap: .15rem; opacity: .55; }
+.app-shell .message-content { position: relative; }
+.app-shell .message-row:hover .message-actions,.app-shell .message-actions:focus-within { opacity: 1; }
+.app-shell .message-action { padding: .18rem .35rem; border: 0; border-radius: .35rem; background: transparent; color: #8fc1d1; font: inherit; font-size: .64rem; cursor: pointer; }
+.app-shell .message-action:hover { background: #20334a; color: #d0f2fa; }
+.app-shell .reaction-list { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .45rem; }
+.app-shell .reaction-chip { padding: .2rem .42rem; border: 1px solid #35445a; border-radius: 99px; background: #101b2a; color: #dce7f3; font: inherit; font-size: .72rem; cursor: pointer; }
+.app-shell .reaction-chip.reacted { border-color: #4b9db1; background: #173c4a; }
+.app-shell .reaction-chip span { color: #9aacbf; font-size: .64rem; }
+.app-shell .reaction-picker,.app-shell .forward-menu { position: absolute; z-index: 4; display: flex; gap: .2rem; padding: .4rem; border: 1px solid #35465e; border-radius: .7rem; background: #111b29; box-shadow: 0 10px 25px #0008; }
+.app-shell .reaction-picker { right: .4rem; bottom: 2rem; }
+.app-shell .reaction-picker button { display: grid; width: 2rem; height: 2rem; place-items: center; border: 0; border-radius: .4rem; background: transparent; font-size: 1rem; cursor: pointer; }
+.app-shell .reaction-picker button:hover { background: #26384f; }
+.app-shell .forward-menu { right: .25rem; bottom: 2rem; min-width: 13rem; flex-direction: column; }
+.app-shell .forward-menu > strong { padding: .35rem; color: #90a1b7; font-size: .65rem; }
+.app-shell .forward-menu > button { display: flex; align-items: center; gap: .5rem; padding: .4rem; border: 0; border-radius: .45rem; background: transparent; color: #e0e9f4; text-align: left; cursor: pointer; }
+.app-shell .forward-menu > button:hover { background: #21334a; }
+.app-shell .forward-menu .avatar { width: 1.8rem; height: 1.8rem; font-size: .65rem; }
+.app-shell .forward-menu small { padding: .4rem; color: #8291a6; }
+.app-shell .replying-to,.app-shell .pending-attachments { grid-column: 1 / -1; }
+.app-shell .replying-to { display: flex; align-items: center; justify-content: space-between; padding: .45rem .6rem; border-left: 2px solid #6fcde8; border-radius: .35rem; background: #17263a; }
+.app-shell .replying-to span { display: grid; min-width: 0; gap: .16rem; }
+.app-shell .replying-to small { color: #78cce2; font-size: .63rem; }
+.app-shell .replying-to strong { overflow: hidden; color: #c4d0e0; font-size: .72rem; text-overflow: ellipsis; white-space: nowrap; }
+.app-shell .replying-to button,.app-shell .pending-file button { border: 0; background: transparent; color: #91a3b8; font-size: 1rem; cursor: pointer; }
+.app-shell .pending-attachments { display: flex; flex-wrap: wrap; gap: .4rem; }
+.app-shell .pending-file,.app-shell .uploading-file { display: inline-flex; align-items: center; gap: .3rem; padding: .3rem .5rem; border: 1px solid #34445c; border-radius: .5rem; color: #b8c7d9; font-size: .66rem; }
+.app-shell .uploading-file { color: #7dcbe1; }
+.app-shell .file-input { display: none; }
+.app-shell .composer-tools { display: flex; min-width: 0; align-items: center; gap: .25rem; }
+.app-shell .tool-button { display: grid; width: 1.9rem; height: 1.9rem; place-items: center; border: 1px solid transparent; border-radius: .55rem; background: transparent; color: #8ea2bc; font: inherit; font-size: .95rem; cursor: pointer; }
+.app-shell .tool-button:hover { border-color: #34465f; background: #1a293c; color: #a6e7f2; }
+.app-shell .emoji-picker,.app-shell .mention-picker { position: absolute; z-index: 5; bottom: calc(100% + .45rem); left: .8rem; padding: .55rem; border: 1px solid #34445c; border-radius: .8rem; background: #111b29; box-shadow: 0 12px 35px #0008; }
+.app-shell .emoji-picker { width: min(355px, calc(100vw - 2.5rem)); height: 420px; padding: 0; overflow: hidden; }
+.app-shell .emoji-picker emoji-picker { width: 100%; height: 100%; --background: #111b29; --border-color: #34445c; --border-radius: .8rem; --button-hover-background: #24354a; --indicator-color: #69cde6; --input-border-color: #34445c; --input-font-color: #e8edf7; --input-placeholder-color: #8c9bb0; --outline-color: #69cde6; --category-font-color: #dbe4f0; --secondary-text-color: #a4b1c4; }
+.app-shell .mention-picker { min-width: 14rem; }
+.app-shell .mention-picker > button { display: flex; width: 100%; align-items: center; gap: .65rem; padding: .4rem; border: 0; border-radius: .55rem; background: transparent; color: #dfe8f4; text-align: left; cursor: pointer; }
+.app-shell .mention-picker > button:hover { background: #1c2b3f; }
+.app-shell .mention-picker .avatar { width: 2rem; height: 2rem; }
+.app-shell .mention-picker > button > span:last-child { display: grid; gap: .18rem; }
+.app-shell .mention-picker strong { font-size: .74rem; }
+.app-shell .mention-picker small { color: #8494a9; font-size: .65rem; }
+.app-shell .action-notice { position: absolute; z-index: 3; top: 5.5rem; left: 50%; margin: 0; padding: .55rem .8rem; border: 1px solid #2b624f; border-radius: .6rem; background: #123326; color: #9be0be; font-size: .74rem; transform: translateX(-50%); }
+
+@media (max-width: 760px) {
+  .app-shell .header-notification { display: none; }
+}

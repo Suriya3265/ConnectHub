@@ -1,0 +1,52 @@
+.auth-shell {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 2rem 1rem;
+  background: radial-gradient(ellipse at 75% 5%, #173653 0, transparent 42%), #0b1120;
+}
+
+.auth-card {
+  width: min(100%, 29rem);
+  padding: clamp(1.5rem, 6vw, 3rem);
+  border: 1px solid #263449;
+  border-radius: 1.25rem;
+  background: #111a2bee;
+  box-shadow: 0 2rem 5rem #02061766;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: #f8fafc;
+  font-size: 1.25rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 0.7rem;
+  background: linear-gradient(135deg, #38bdf8, #6366f1);
+  color: #07111f;
+}
+
+.brand-accent { color: #7dd3fc; }
+.eyebrow { margin: 2.2rem 0 0.7rem; color: #7dd3fc; font-size: 0.68rem; font-weight: 750; letter-spacing: 0.16em; }
+h1 { margin: 0; font-size: clamp(1.8rem, 6vw, 2.3rem); letter-spacing: -0.04em; }
+.subheading { margin: 0.6rem 0 1.8rem; color: #aab5c7; line-height: 1.55; }
+form { display: grid; gap: 0.65rem; }
+label { margin-top: 0.55rem; color: #dbe4f0; font-size: 0.88rem; font-weight: 600; }
+input { width: 100%; padding: 0.85rem 0.95rem; border: 1px solid #35445b; border-radius: 0.65rem; outline: none; background: #0b1322; color: #f8fafc; font: inherit; }
+input:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px #38bdf826; }
+input::placeholder { color: #708099; }
+.primary-button { margin-top: 0.9rem; padding: 0.9rem 1rem; border: 0; border-radius: 0.65rem; background: linear-gradient(100deg, #38bdf8, #818cf8); color: #07111f; font: inherit; font-weight: 750; cursor: pointer; }
+.primary-button:disabled { cursor: wait; opacity: 0.65; }
+.switch-auth { margin: 1.5rem 0 0; color: #aab5c7; text-align: center; font-size: 0.9rem; }
+a { color: #7dd3fc; }
+.form-alert { margin: 1rem 0; padding: 0.8rem 0.9rem; border: 1px solid #fb718566; border-radius: 0.6rem; background: #7f1d1d33; color: #fecaca; font-size: 0.9rem; }
+.field-error { color: #fca5a5; font-size: 0.78rem; }

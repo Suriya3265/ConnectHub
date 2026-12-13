@@ -1,0 +1,167 @@
+<main class="app-shell">
+  <aside class="sidebar">
+    <header class="side-header">
+      <a class="brand" routerLink="/home"><span class="brand-mark">C</span><span>connect<span class="accent">hub</span></span></a>
+      <span class="live-state" [class.online]="realtime.connected()" [attr.title]="realtime.connected() ? 'Connected' : 'Reconnecting'"></span>
+    </header>
+
+    <section class="profile-card">
+      <button class="avatar self-avatar profile-trigger" type="button" (click)="openOwnProfile()">{{ initials(auth.user()?.displayName ?? '') }}</button>
+      <span class="profile-copy"><strong>{{ auth.user()?.displayName }}</strong><small>{{ auth.user()?.email }}</small></span>
+      @if (notificationPermission() === 'default' || (notificationPermission() === 'granted' && !pushNotificationsEnabled())) {
+        <button class="notification-cta" type="button" (click)="enableNotifications()">{{ notificationPermission() === 'granted' ? 'Enable background push' : 'Enable notifications' }}</button>
+      } @else if (notificationPermission() === 'granted') {
+        <span class="notification-enabled" title="Background push notifications enabled" aria-label="Background push notifications enabled">Background push on</span>
+      } @else if (notificationPermission() === 'denied') {
+        <span class="notification-blocked" title="Allow notifications in browser site settings">Alerts blocked</span>
+      }
+      <button class="icon-button" type="button" aria-label="Sign out" title="Sign out" (click)="signOut()">↗</button>
+    </section>
+
+    <section class="people-section">
+      <div class="people-heading"><label class="section-label" for="people-search">START A CONVERSATION</label><button type="button" class="group-create-button" (click)="toggleGroupComposer()">{{ groupComposerOpen() ? 'Cancel group' : '+ Group' }}</button></div>
+      @if (groupComposerOpen()) { <div class="group-composer"><input aria-label="Group name" placeholder="Group name" [value]="groupName()" (input)="groupName.set($any($event.target).value)"><small>Select two or more people ({{ groupMembers().length }} selected).</small><div class="selected-members">@for (member of groupMembers(); track member.id) { <button type="button" (click)="toggleGroupMember(member)">{{ member.displayName }} ×</button> }</div><button type="button" class="create-group-button" [disabled]="!groupName().trim() || groupMembers().length < 2" (click)="createGroup()">Create group chat</button></div> }
+      <div class="search-box"><span aria-hidden="true">⌕</span><input id="people-search" type="search" placeholder="Search people" [value]="searchQuery()" (input)="onSearchInput($event)"></div>
+      @if (searchBusy()) { <p class="hint">Searching…</p> }
+      @if (searchError()) { <p class="inline-error">{{ searchError() }}</p> }
+      @if (searchResults().length) {
+        <div class="search-results">
+          @for (person of searchResults(); track person.id) {
+            <button class="person-result" [class.selected-person]="groupComposerOpen() && isGroupMember(person.id)" type="button" (click)="startConversation(person)">
+              <span class="avatar" [class.is-online]="isOnline(person)">{{ initials(person.displayName) }}</span>
+              <span class="person-copy"><strong>{{ person.displayName }}</strong><small>{{ person.email }}</small></span>
+              <span class="result-arrow">›</span>
+            </button>
+          }
+        </div>
+      } @else if (searchQuery().trim().length >= 2 && !searchBusy() && !searchError()) {
+        <p class="hint">No matching people found.</p>
+      }
+    </section>
+
+    <section class="conversation-section">
+      <div class="conversation-heading"><span class="section-label">MESSAGES</span><span class="count-badge">{{ conversations().length }}</span></div>
+      @if (loadingConversations()) { <p class="hint">Loading conversations…</p> }
+      @else if (!conversations().length) { <div class="empty-sidebar"><span>✳</span><p>Your conversations will show up here.</p><small>Search for someone above to say hello.</small></div> }
+      @else {
+        <nav class="conversation-list" aria-label="Conversations">
+          @for (conversation of conversations(); track conversation.id) {
+            <button class="conversation-item" [class.active]="selectedId() === conversation.id" type="button" (click)="selectConversation(conversation)">
+              <span class="avatar" [class.is-online]="!conversation.group && isOnline(conversation.otherParticipant)">{{ conversation.group ? '👥' : initials(conversation.otherParticipant.displayName) }}</span>
+              <span class="conversation-copy"><strong>{{ conversation.group ? conversation.groupName : conversation.otherParticipant.displayName }}</strong><small>{{ conversation.group ? conversation.participants.length + ' members' : conversation.otherParticipant.email }}</small></span>
+              @if (conversation.unreadCount > 0) { <span class="unread-badge">{{ conversation.unreadCount > 99 ? '99+' : conversation.unreadCount }}</span> } @else if (!conversation.group) { <span class="online-dot" [class.visible]="isOnline(conversation.otherParticipant)"></span> }
+            </button>
+          }
+        </nav>
+      }
+    </section>
+    <footer class="sidebar-footer"><span class="secure-icon">✦</span> Private conversations, live and secure</footer>
+  </aside>
+
+  <section class="chat-panel">
+    @if (selectedConversation(); as conversation) {
+      <header class="chat-header">
+        <button class="avatar chat-avatar profile-trigger" type="button" (click)="profileUser.set(conversation.otherParticipant)">{{ conversation.group ? '👥' : initials(conversation.otherParticipant.displayName) }}</button>
+        <div class="chat-person"><h1>{{ conversation.group ? conversation.groupName : conversation.otherParticipant.displayName }}</h1><p><span class="status-dot" [class.visible]="!conversation.group && isOnline(conversation.otherParticipant)"></span>{{ conversation.group ? conversation.participants.length + ' members' : (isOnline(conversation.otherParticipant) ? 'Online now' : 'Away') }}</p></div>
+        @if (conversation.group) { <div class="group-participants">@for (person of conversation.participants; track person.id) { <button type="button" class="participant-chip" [title]="person.email" (click)="profileUser.set(person)">{{ initials(person.displayName) }}</button> }</div> }
+        @if (notificationPermission() === 'default' || (notificationPermission() === 'granted' && !pushNotificationsEnabled())) { <button class="notification-cta header-notification" type="button" (click)="enableNotifications()">{{ notificationPermission() === 'granted' ? 'Enable background push' : 'Enable notifications' }}</button> }
+        @else if (notificationPermission() === 'granted') { <span class="notification-enabled header-notification">Background push on</span> }
+        @else if (notificationPermission() === 'denied') { <span class="notification-blocked header-notification">Allow alerts in site settings</span> }
+        <div class="connection-pill" [class.connected]="realtime.connected()"><span></span>{{ realtime.connected() ? 'Live connection' : 'Reconnecting' }}</div>
+      </header>
+      @if (realtime.error()) { <p class="chat-error realtime-error" role="status">{{ realtime.error() }}</p> }
+      <div class="message-list" aria-live="polite" aria-label="Messages">
+        @if (hasMoreMessages()) { <button class="load-older" type="button" [disabled]="loadingOlder()" (click)="loadOlderMessages()">{{ loadingOlder() ? 'Loading…' : 'Load earlier messages' }}</button> }
+        @if (loadingMessages()) { <div class="empty-chat"><span class="loader"></span><p>Opening your conversation…</p></div> }
+        @else if (!messages().length) { <div class="empty-chat"><span class="empty-icon">✳</span><h2>A fresh connection</h2><p>Send a message to start the conversation.</p></div> }
+        @else {
+          <div class="day-divider"><span>YOUR CONVERSATION</span></div>
+          @for (message of messages(); track trackMessage($index, message)) {
+            <article class="message-row" [class.mine]="message.sender.id === auth.user()?.id">
+              @if (message.sender.id !== auth.user()?.id) { <span class="avatar message-avatar">{{ initials(message.sender.displayName) }}</span> }
+              <div class="message-content">
+                <div class="message-meta">{{ message.sender.id === auth.user()?.id ? 'You' : message.sender.displayName }} <time>{{ message.sentAt | date:'shortTime' }}</time>@if (message.sender.id === auth.user()?.id) { <span class="message-status" [class.read]="message.readAt" [attr.title]="message.readAt ? 'Read' : 'Sent'" [attr.aria-label]="message.readAt ? 'Read' : 'Sent'">{{ message.readAt ? '✓✓' : '✓' }}</span> }</div>
+                <div class="bubble">
+                  @if (message.forwardedFrom) { <div class="forwarded-label">Forwarded from {{ message.forwardedFrom.sender.displayName }}</div> }
+                  @if (message.replyTo) { <div class="reply-quote"><strong>{{ message.replyTo.sender.displayName }}</strong><span>{{ message.replyTo.content || 'Attachment' }}</span></div> }
+                  @if (message.content) { <p class="message-text">{{ message.content }}</p> }
+                  @if (translatedMessages().get(message.id); as translated) { <p class="translated-text"><small>Translation</small>{{ translated }}</p> }
+                  @if (message.attachments.length) {
+                    <div class="message-attachments">
+                      @for (attachment of message.attachments; track attachment.id) {
+                        <button class="attachment-link" type="button" (click)="downloadAttachment(attachment)"><span class="attachment-icon">{{ attachment.contentType.startsWith('image/') ? '▧' : '↧' }}</span><span><strong>{{ attachment.filename }}</strong><small>{{ (attachment.sizeBytes / 1024) | number:'1.0-0' }} KB</small></span></button>
+                      }
+                    </div>
+                  }
+                </div>
+                @if (message.reactions.length) {
+                  <div class="reaction-list">
+                    @for (reaction of message.reactions; track reaction.emoji) {
+                      <button class="reaction-chip" [class.reacted]="reaction.reactedByCurrentUser" type="button" [attr.aria-label]="reaction.emoji + ' reaction, ' + reaction.count" (click)="sendReaction(message, reaction.emoji)">{{ reaction.emoji }} <span>{{ reaction.count }}</span></button>
+                    }
+                  </div>
+                }
+                <div class="message-actions">
+                  @if (message.content) { <button class="message-action" type="button" [disabled]="translatingMessageId() === message.id" (click)="translateMessage(message)">{{ translatingMessageId() === message.id ? 'Translating…' : 'Translate' }}</button> }
+                  <button class="message-action" type="button" (click)="startReply(message)">↩ Reply</button>
+                  <button class="message-action" type="button" (click)="toggleReactionPicker(message.id)">☺ React</button>
+                  <button class="message-action" type="button" (click)="toggleForwardMenu(message)">↗ Forward</button>
+                </div>
+                @if (reactionPickerMessageId() === message.id) {
+                  <div class="reaction-picker" aria-label="React to message">
+                    @for (emoji of reactionOptions; track emoji) { <button type="button" [attr.aria-label]="'React with ' + emoji" (click)="sendReaction(message, emoji)">{{ emoji }}</button> }
+                  </div>
+                }
+                @if (forwardingMessageId() === message.id) {
+                  <div class="forward-menu">
+                    <strong>Forward to</strong>
+                    @for (target of availableForwardTargets(); track target.id) {
+                      <button type="button" (click)="forwardMessage(message, target)"><span class="avatar">{{ initials(target.otherParticipant.displayName) }}</span><span>{{ target.otherParticipant.displayName }}</span></button>
+                    } @empty { <small>Start another conversation first.</small> }
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        }
+      </div>
+      @if (pageError()) { <p class="chat-error" role="alert">{{ pageError() }}</p> }
+      @if (actionNotice()) { <p class="action-notice" role="status">{{ actionNotice() }}</p> }
+      <form class="composer" (submit)="onComposerSubmit($event)">
+        @if (replyTarget(); as reply) {
+          <div class="replying-to"><span><small>Replying to {{ reply.sender.displayName }}</small><strong>{{ reply.content || 'Attachment' }}</strong></span><button type="button" aria-label="Cancel reply" (click)="replyTarget.set(null)">×</button></div>
+        }
+        @if (pendingAttachments().length || uploadingAttachments()) {
+          <div class="pending-attachments">
+            @for (attachment of pendingAttachments(); track attachment.id) { <span class="pending-file">{{ attachment.filename }}<button type="button" aria-label="Remove attachment" (click)="removeAttachment(attachment.id)">×</button></span> }
+            @if (uploadingAttachments()) { <span class="uploading-file">Uploading {{ uploadingAttachments() }} file(s)…</span> }
+          </div>
+        }
+        @if (emojiPickerOpen()) {
+          <div class="emoji-picker"><emoji-picker class="dark" data-source="/emoji-data/en/emojibase/data.json" (emoji-click)="handleEmojiClick($event)"></emoji-picker></div>
+        }
+        @if (mentionPickerOpen()) {
+          <div class="mention-picker">
+            @if (selectedConversation(); as conversation) {
+              <button type="button" (click)="insertMention(conversation.otherParticipant)"><span class="avatar">{{ initials(conversation.otherParticipant.displayName) }}</span><span><strong>{{ conversation.otherParticipant.displayName }}</strong><small>{{ conversation.otherParticipant.email }}</small></span></button>
+            }
+          </div>
+        }
+        <textarea aria-label="Write a message" placeholder="Write a message…" rows="1" [value]="draft()" (input)="onDraftInput($event)" (keydown)="handleComposerKeydown($event)"></textarea>
+        <div class="composer-tools">
+          <input #attachmentInput class="file-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain" multiple (change)="onAttachmentSelection($event)">
+          <button class="tool-button" type="button" title="Add emoji" aria-label="Add emoji" (click)="toggleEmojiPicker()">☺</button>
+          <button class="tool-button" type="button" title="Mention someone" aria-label="Mention someone" (click)="toggleMentionPicker()">@</button>
+          <button class="tool-button" type="button" title="Attach files" aria-label="Attach files" (click)="attachmentInput.click()">＋</button>
+          <span class="composer-hint">Enter to send · Shift + Enter for a new line</span>
+        </div>
+        <button class="send-button" type="submit" [disabled]="(!draft().trim() && !pendingAttachments().length) || uploadingAttachments() > 0" aria-label="Send message"><span>Send</span><span aria-hidden="true">↗</span></button>
+      </form>
+    } @else {
+      <div class="welcome-panel"><div class="welcome-art"><span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span><span class="art-center">C</span><span class="art-star star-one">✦</span><span class="art-star star-two">✧</span></div><p class="eyebrow">A LITTLE CLOSER, IN REAL TIME</p><h1>Good conversations<br>start with hello.</h1><p class="welcome-copy">Choose a conversation or search for someone to connect with.</p><div class="welcome-status"><span class="status-dot" [class.visible]="realtime.connected()"></span>{{ realtime.connected() ? 'You’re connected and ready' : 'Connecting to ConnectHub…' }}</div>@if (notificationPermission() === 'default' || (notificationPermission() === 'granted' && !pushNotificationsEnabled())) { <button class="notification-cta welcome-notification" type="button" (click)="enableNotifications()">{{ notificationPermission() === 'granted' ? 'Enable background push' : 'Enable desktop notifications' }}</button> }</div>
+      @if (pageError()) { <p class="chat-error floating-error" role="alert">{{ pageError() }}</p> }
+      @if (realtime.error()) { <p class="chat-error floating-error" role="status">{{ realtime.error() }}</p> }
+    }
+  </section>
+</main>
+@if (profileUser(); as person) { <div class="profile-backdrop" (click)="profileUser.set(null); profileEditing.set(false)"><section class="profile-dialog" role="dialog" aria-modal="true" aria-label="User profile" (click)="$event.stopPropagation()"><button class="profile-close" type="button" aria-label="Close profile" (click)="profileUser.set(null); profileEditing.set(false)">×</button><span class="avatar profile-avatar">{{ initials(person.displayName) }}</span>@if (profileEditing()) { <label>Display name<input maxlength="80" [value]="profileDisplayName()" (input)="profileDisplayName.set($any($event.target).value)"></label><label>About you<textarea maxlength="280" rows="3" [value]="profileBio()" (input)="profileBio.set($any($event.target).value)"></textarea></label><label>Translate messages into<select [value]="translationLanguage()" (change)="updateTranslationLanguage($any($event.target).value)">@for (language of translationLanguages; track language.code) { <option [value]="language.code">{{ language.name }}</option> }</select></label><button class="create-group-button" type="button" [disabled]="savingProfile() || !profileDisplayName().trim()" (click)="saveProfile()">{{ savingProfile() ? 'Saving…' : 'Save profile' }}</button> } @else { <h2>{{ person.displayName }}</h2><p>{{ person.email }}</p><p class="profile-bio">{{ person.bio || 'No bio added yet.' }}</p> }<span class="profile-presence"><i [class.online]="isOnline(person)"></i>{{ isOnline(person) ? 'Online' : 'Offline' }}</span></section></div> }

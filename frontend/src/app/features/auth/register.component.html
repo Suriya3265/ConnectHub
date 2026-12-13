@@ -1,0 +1,40 @@
+<main class="auth-shell">
+  <section class="auth-card" aria-labelledby="register-title">
+    <a class="brand" routerLink="/login" aria-label="ConnectHub home">
+      <span class="brand-mark">C</span><span>connect<span class="brand-accent">hub</span></span>
+    </a>
+    <p class="eyebrow">A BETTER WAY TO KEEP IN TOUCH</p>
+    <h1 id="register-title">Create your account</h1>
+    <p class="subheading">It only takes a moment to get started.</p>
+
+    @if (errorMessage()) {
+      <p class="form-alert" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label for="display-name">Display name</label>
+      <input id="display-name" type="text" formControlName="displayName" autocomplete="name" placeholder="How should we call you?">
+      @if (form.controls.displayName.touched && form.controls.displayName.invalid) {
+        <small class="field-error">Use between 2 and 80 characters.</small>
+      }
+
+      <label for="email">Email</label>
+      <input id="email" type="email" formControlName="email" autocomplete="email" placeholder="you@example.com">
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <small class="field-error">Enter a valid email address.</small>
+      }
+
+      <label for="password">Password</label>
+      <input id="password" type="password" formControlName="password" autocomplete="new-password" placeholder="At least 8 characters">
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <small class="field-error">Use 8 to 72 characters.</small>
+      }
+
+      <button class="primary-button" type="submit" [disabled]="busy()">
+        {{ busy() ? 'Creating account…' : 'Create account' }}
+      </button>
+    </form>
+
+    <p class="switch-auth">Already have an account? <a routerLink="/login">Sign in</a></p>
+  </section>
+</main>

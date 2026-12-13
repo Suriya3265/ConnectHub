@@ -1,0 +1,39 @@
+spring:
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+      - optional:file:connecthub/.env[.properties]
+  application:
+    name: connecthub-api
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3307/connecthub?serverTimezone=UTC}
+    username: ${DB_USERNAME:connecthub_app}
+    password: ${DB_PASSWORD}
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+server:
+  port: ${SERVER_PORT:${PORT:8080}}
+
+app:
+  security:
+    jwt:
+      secret-base64: ${JWT_SECRET_BASE64:}
+      issuer: connecthub-api
+      expiration-seconds: 900
+  cors:
+    allowed-origin: ${APP_CORS_ALLOWED_ORIGIN:http://localhost:4200,http://127.0.0.1:4200}
+  storage:
+    upload-dir: ${UPLOAD_DIR:./uploads}
+  push:
+    vapid:
+      public-key: ${PUSH_VAPID_PUBLIC_KEY:}
+      private-key: ${PUSH_VAPID_PRIVATE_KEY:}
+      subject: ${PUSH_VAPID_SUBJECT:mailto:connecthub@localhost}
